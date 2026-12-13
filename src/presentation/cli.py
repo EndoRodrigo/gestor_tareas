@@ -5,6 +5,7 @@ from application.use_cases.create_task import CreateTaskUseCase
 from application.use_cases.delete_task import DeleteTaskByIdUseCase
 from application.use_cases.get_task_by_id import GetTaskByIdUseCase
 from application.use_cases.list_tasks import ListTasksUseCase
+from application.use_cases.reopend_task import ReopendTaskUseCase
 from application.use_cases.update_task import UpdateTaskUseCase
 from infrastructure.repositories.sqlite_task_repository import SQLiteTaskRepository
 
@@ -16,7 +17,8 @@ def mostrar_menu() -> None:
     print("3. Consultar tarea por ID")
     print("4. Actualizar tarea")
     print("5. Eliminar tarea")
-    print("6. Completar tarea tarea")
+    print("6. Completar tarea")
+    print("7. Reabrir tarea")
     print("0. Salir")
 
 
@@ -97,10 +99,26 @@ def eliminar_tarea(delete_task: DeleteTaskByIdUseCase) -> None:
 
 def completar_tarea(update: CompletedTaskUseCase) -> None:
     task_id = pedir_id()
+
+    if task_id is None:
+        return
     try:
-        tarea = update.execute(task_id)
+        update.execute(task_id)
         print(f"Tarea completada con ID {task_id}")
 
+    except ValueError as error:
+        print(f"No se pudo completar la tarea: {error}")
+
+
+def reopend_tarea(update: ReopendTaskUseCase) -> None:
+    task_id = pedir_id()
+
+    if task_id is None:
+        return
+
+    try:
+        update.execute(task_id)
+        print(f"Tarea reabierta con ID {task_id}")
     except ValueError as error:
         print(f"No se pudo completar la tarea: {error}")
 
@@ -115,6 +133,7 @@ def run(database_path: str = "gestor_tareas.db") -> None:
         update_task = UpdateTaskUseCase(repository)
         delete_task = DeleteTaskByIdUseCase(repository)
         compledTask = CompletedTaskUseCase(repository)
+        reopendTask = ReopendTaskUseCase(repository)
 
         acciones = {
             "1": lambda: crear_tarea(create_task),
@@ -123,6 +142,7 @@ def run(database_path: str = "gestor_tareas.db") -> None:
             "4": lambda: actualizar_tarea(update_task),
             "5": lambda: eliminar_tarea(delete_task),
             "6": lambda: completar_tarea(compledTask),
+            "7": lambda: reopend_tarea(reopendTask),
         }
 
         while True:
