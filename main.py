@@ -1,64 +1,36 @@
 
+import sqlite3
 
-
-from src.data.datasources.task_slite_data_sources import TaskSliteDataSources
+from src.databases.sqlite_task_repository import SQLiteTaskRepository
 from src.domain.usecases.create_task_usecases import CreateTaskUseCases
 
-# Creamos la implementación concreta
-repository = TaskSliteDataSources()
 
-# Inyectamos la dependencia
-create_task = CreateTaskUseCases(repository)
+def main():
+    connection = sqlite3.connect("gestor_tareas.db")
 
-# Ejecutamos el caso de uso
-task = create_task.execute(
-    title="Aprender Clean Architecture",
-    description="Construir aplicaciones profesionales con Python"
-)
+    try:
+        repository = SQLiteTaskRepository(connection)
+        create_task = CreateTaskUseCases(repository)
 
-taskS = create_task.execute(
-    title="Aprender Clean Architecture",
-    description="Construir aplicaciones profesionales con Python"
-)
+        task = create_task.execute(
+            title="Aprender SQLite",
+            description="Implementar persistencia con Clean Architecture"
+        )
 
-print("Tarea creada correctamente")
-print("----------------------------")
-print("ID:", task.id)
-print("Título:", task.title)
-print("Descripción:", task.description)
-print("Cimpletada: ", task.completed)
+        print("Tarea creada correctamente")
+        print("ID:", task.id)
+        print("Título:", task.title)
+        print("Descripción:", task.description)
+        print("Completada:", task.completed)
+        print("Creada en:", task.created_at)
 
-print()
+        print("\nListado de tareas:")
+        for item in repository.get_all():
+            print(item.id, item.title, item.completed)
 
-print("Tarea creada correctamente")
-print("----------------------------")
-print("ID:", taskS.id)
-print("Título:", taskS.title)
-print("Descripción:", taskS.description)
-print("Cimpletada: ", taskS.completed)
+    finally:
+        connection.close()
 
-# Consultamos las tareas
-tasks = repository.get_all()
 
-print("\nListado de tareas:")
-
-for item in tasks:
-    print(item.id, item.title)
-
-print()
- 
-# Consultar tareas por ID
-taskId = repository.get_by_id(1)
-print("Tarea encontra correctamente")
-print("----------------------------")
-print("ID:", taskId.id)
-print("Título:", taskId.title)
-print("Descripción:", taskId.description)
-print("Completada: ", taskId.completed)
-
-print()
-
-# Eliminar una tarea
-taskDel = repository.delete(1)
-if taskDel:
-    print("Tarea eliminada: ", taskDel)
+if __name__ == "__main__":
+    main()
