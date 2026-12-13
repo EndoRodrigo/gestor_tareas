@@ -1,6 +1,5 @@
 import sqlite3
 
-from application.use_cases import list_tasks
 from application.use_cases.create_task import CreateTaskUseCase
 from application.use_cases.delete_task import DeleteTaskByIdUseCase
 from application.use_cases.get_task_by_id import GetTaskByIdUseCase
@@ -9,17 +8,23 @@ from application.use_cases.update_task import UpdateTaskUseCase
 from infrastructure.repositories.sqlite_task_repository import SQLiteTaskRepository
 
 
-# ... tus imports actuales (SQLiteTaskRepository, CreateTaskUseCase, ListTasksUseCase)
-
-
 def mostrar_menu() -> None:
     print("\n=== Gestor de tareas ===")
     print("1. Crear tarea")
     print("2. Listar tareas")
-    print("3. Consultar tareas por ID")
-    print("4. Actualizar tareas")
-    print("5. Eliminar tareas")
+    print("3. Consultar tarea por ID")
+    print("4. Actualizar tarea")
+    print("5. Eliminar tarea")
     print("0. Salir")
+
+
+def pedir_id() -> int | None:
+    texto = input("ID: ").strip()
+    try:
+        return int(texto)
+    except ValueError:
+        print("El ID debe ser un número.")
+        return None
 
 
 def crear_tarea(create_task: CreateTaskUseCase) -> None:
@@ -44,34 +49,52 @@ def listar_tareas(list_tasks: ListTasksUseCase) -> None:
         estado = "✔" if tarea.completed else " "
         print(f"[{estado}] {tarea.id}. {tarea.title}")
 
-def getTaskForID(task: GetTaskByIdUseCase) -> None:
-    id = input("ID: ")
-    tarea = task.execute(id)
-    if not tarea:
-        print("No hay tareas registradas.")
-        return
-    print(f"Resultado de busqueda: {tarea.id}. {tarea.title}")
 
-def actualizar_tareas(task: UpdateTaskUseCase) -> None:
-    id = int(input("ID: "))
-    title = input("Título: ")
-    description = input("Descripción (opcional): ")
+def consultar_tarea(get_task: GetTaskByIdUseCase) -> None:
+    task_id = pedir_id()
+    if task_id is None:
+        return
+
+    tarea = get_task.execute(task_id)
+    if tarea is None:
+        print(f"No se encontró la tarea con ID {task_id}.")
+        return
+
+    print(f"Resultado: {tarea.id}. {tarea.title}")
+
+
+def actualizar_tarea(update_task: UpdateTaskUseCase) -> None:
+    task_id = pedir_id()
+    if task_id is None:
+        return
+
+    title = input("Nuevo título: ")
+    description = input("Nueva descripción (opcional): ")
 
     try:
-        tarea = task.execute(task_id=id, title = title, description = description)
+        tarea = update_task.execute(
+            task_id=task_id, title=title, description=description
+        )
         print(f"Tarea actualizada con ID {tarea.id}")
     except ValueError as error:
         print(f"No se pudo actualizar la tarea: {error}")
 
-def eliminar_tareas(task: DeleteTaskByIdUseCase) -> None:
-    id = int(input("ID: "))
-    tarea = task.execute(id)
-    if not tarea:
-        print("No hay tareas registradas.")
-        return
-    else:
-        print(f"Eliminado con ID {id}")
 
+def eliminar_tarea(delete_task: DeleteTaskByIdUseCase) -> None:
+    task_id = pedir_id()
+    if task_id is None:
+        return
+
+    try:
+        eliminada = delete_task.execute(task_id)
+    except ValueError as error:
+        print(f"No se pudo eliminar la tarea: {error}")
+        return
+
+    if eliminada:
+        print(f"Tarea {task_id} eliminada.")
+    else:
+        print(f"No se encontró la tarea con ID {task_id}.")
 
 
 def run(database_path: str = "gestor_tareas.db") -> None:
@@ -81,29 +104,31 @@ def run(database_path: str = "gestor_tareas.db") -> None:
         repository = SQLiteTaskRepository(connection)
         create_task = CreateTaskUseCase(repository)
         list_tasks = ListTasksUseCase(repository)
-        getTask = GetTaskByIdUseCase(repository)
-        updateTask = UpdateTaskUseCase(repository)
-        deliteTask = DeleteTaskByIdUseCase(repository)
+        get_task = GetTaskByIdUseCase(repository)
+        update_task = UpdateTaskUseCase(repository)
+        delete_task = DeleteTaskByIdUseCase(repository)
+
+        acciones = {
+            "1": lambda: crear_tarea(create_task),
+            "2": lambda: listar_tareas(list_tasks),
+            "3": lambda: consultar_tarea(get_task),
+            "4": lambda: actualizar_tarea(update_task),
+            "5": lambda: eliminar_tarea(delete_task),
+        }
 
         while True:
             mostrar_menu()
             opcion = input("Elige una opción: ").strip()
 
-            if opcion == "1":
-                crear_tarea(create_task)
-            elif opcion == "2":
-                listar_tareas(list_tasks)
-            elif opcion == "3":
-                getTaskForID(getTask)
-            elif opcion == "4":
-                actualizar_tareas(updateTask)
-            elif opcion == "5":
-                eliminar_tareas(deliteTask)
-            elif opcion == "0":
+            if opcion == "0":
                 print("¡Hasta luego!")
                 break
-            else:
+
+            accion = acciones.get(opcion)
+            if accion is None:
                 print("Opción no válida, intenta de nuevo.")
+            else:
+                accion()
     finally:
         connection.close()
 
