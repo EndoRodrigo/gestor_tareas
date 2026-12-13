@@ -1,17 +1,15 @@
-from src.domain.repositories.task_repository import TaskRepository
 from src.domain.entities.task import Task
+from src.domain.repositories.task_repository import TaskRepository
 
 
-
-class CreateTaskUseCases:
-    
+class CreateTaskUseCase:
     def __init__(self, repository: TaskRepository):
         self.repository = repository
-    
+
     def execute(self, title: str, description: str = "") -> Task:
         task = Task(
             id=None,
             title=title,
-            description=description
+            description=description,
         )
         return self.repository.save(task)

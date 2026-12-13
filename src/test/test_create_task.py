@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import create_autospec
 
 from src.domain.repositories.task_repository import TaskRepository
-from src.domain.usecases.create_task_usecases import CreateTaskUseCases
+from src.application.use_cases.create_task import CreateTaskUseCase
 from src.domain.entities.task import Task
 
 
@@ -60,7 +60,7 @@ class TestCreateTaskUseCase(unittest.TestCase):
             instance=True
         )
 
-        self.use_case = CreateTaskUseCases(
+        self.use_case = CreateTaskUseCase(
             self.repository
         )
 
