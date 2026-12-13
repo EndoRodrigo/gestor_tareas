@@ -1,11 +1,41 @@
-
 import sqlite3
 
-from src.application.use_cases.create_task import CreateTaskUseCase
-from src.application.use_cases.list_tasks import ListTasksUseCase
-from src.infrastructure.repositories.sqlite_task_repository import (
-    SQLiteTaskRepository
-)
+from application.use_cases.create_task import CreateTaskUseCase
+from application.use_cases.list_tasks import ListTasksUseCase
+from infrastructure.repositories.sqlite_task_repository import SQLiteTaskRepository
+
+
+# ... tus imports actuales (SQLiteTaskRepository, CreateTaskUseCase, ListTasksUseCase)
+
+
+def mostrar_menu() -> None:
+    print("\n=== Gestor de tareas ===")
+    print("1. Crear tarea")
+    print("2. Listar tareas")
+    print("3. Salir")
+
+
+def crear_tarea(create_task: CreateTaskUseCase) -> None:
+    title = input("Título: ")
+    description = input("Descripción (opcional): ")
+
+    try:
+        task = create_task.execute(title=title, description=description)
+        print(f"Tarea creada con ID {task.id}")
+    except ValueError as error:
+        print(f"No se pudo crear la tarea: {error}")
+
+
+def listar_tareas(list_tasks: ListTasksUseCase) -> None:
+    tareas = list_tasks.execute()
+
+    if not tareas:
+        print("No hay tareas registradas.")
+        return
+
+    for tarea in tareas:
+        estado = "✔" if tarea.completed else " "
+        print(f"[{estado}] {tarea.id}. {tarea.title}")
 
 
 def run(database_path: str = "gestor_tareas.db") -> None:
@@ -13,26 +43,22 @@ def run(database_path: str = "gestor_tareas.db") -> None:
 
     try:
         repository = SQLiteTaskRepository(connection)
-
         create_task = CreateTaskUseCase(repository)
         list_tasks = ListTasksUseCase(repository)
 
-        task = create_task.execute(
-            title="Aprender SQLite",
-            description="Implementar persistencia con Clean Architecture",
-        )
+        while True:
+            mostrar_menu()
+            opcion = input("Elige una opción: ").strip()
 
-        print("Tarea creada correctamente")
-        print("ID:", task.id)
-        print("Título:", task.title)
-        print("Descripción:", task.description)
-        print("Completada:", task.completed)
-        print("Creada en:", task.created_at)
-
-        print("\nListado de tareas:")
-        for item in list_tasks.execute():
-            print(item.id, item.title, item.completed)
-
+            if opcion == "1":
+                crear_tarea(create_task)
+            elif opcion == "2":
+                listar_tareas(list_tasks)
+            elif opcion == "3":
+                print("¡Hasta luego!")
+                break
+            else:
+                print("Opción no válida, intenta de nuevo.")
     finally:
         connection.close()
 

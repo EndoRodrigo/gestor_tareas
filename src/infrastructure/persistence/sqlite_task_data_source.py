@@ -81,8 +81,11 @@ class SQLiteTaskDataSource:
             "DELETE FROM tasks WHERE id = ?",
             (task_id,),
         )
+        if cursor.rowcount == 0:
+            raise ValueError(f"Task with id {task.id} does not exist.")
+
         self.connection.commit()
-        return cursor.rowcount > 0
+        return cursor.rowcount == 1
 
     @staticmethod
     def _row_to_task(row: sqlite3.Row) -> Task:
