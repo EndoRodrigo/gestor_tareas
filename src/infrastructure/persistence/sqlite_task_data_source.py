@@ -1,7 +1,7 @@
 import sqlite3
 from datetime import datetime
 
-from domain.entities import task
+from src.domain.entities import task
 from src.domain.entities.task import Task
 
 
@@ -42,7 +42,7 @@ class SQLiteTaskDataSource:
             )
             task.id = cursor.lastrowid
         else:
-            self.connection.execute(
+            cursor = self.connection.execute(
                 """
                 UPDATE tasks
                 SET title = ?, description = ?, completed = ?, created_at = ?
@@ -56,9 +56,10 @@ class SQLiteTaskDataSource:
                     task.id,
                 ),
             )
-        
-        if cursor.rowcount == 0:
-            raise ValueError(f"No existe la tarea con ID {task.id}")
+            
+            if cursor.rowcount == 0:
+                raise ValueError(f"Task with id {task.id} does not exist.")
+    
 
         self.connection.commit()
         return task
