@@ -14,13 +14,14 @@ class Task:
         default_factory=datetime.now
     )
 
-    def __post_init__(self):
+    def validate(self):
         self.title = self.title.strip()
 
         if not self.title:
-            raise ValueError(
-                "El título de la tarea es obligatorio"
-            )
+            raise ValueError("El título de la tarea es obligatorio")
+
+    def __post_init__(self):
+        self.validate()
 
     def complete(self):
         self.completed = True
