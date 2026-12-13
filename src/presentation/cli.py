@@ -1,6 +1,8 @@
 import sqlite3
 
+from application.use_cases import list_tasks
 from application.use_cases.create_task import CreateTaskUseCase
+from application.use_cases.get_task_by_id import GetTaskByIdUseCase
 from application.use_cases.list_tasks import ListTasksUseCase
 from infrastructure.repositories.sqlite_task_repository import SQLiteTaskRepository
 
@@ -12,7 +14,8 @@ def mostrar_menu() -> None:
     print("\n=== Gestor de tareas ===")
     print("1. Crear tarea")
     print("2. Listar tareas")
-    print("3. Salir")
+    print("3. Consultar tareas por ID")
+    print("0. Salir")
 
 
 def crear_tarea(create_task: CreateTaskUseCase) -> None:
@@ -37,6 +40,14 @@ def listar_tareas(list_tasks: ListTasksUseCase) -> None:
         estado = "✔" if tarea.completed else " "
         print(f"[{estado}] {tarea.id}. {tarea.title}")
 
+def getTaskForID(task: GetTaskByIdUseCase) -> None:
+    id = input("ID: ")
+    tarea = task.execute(id)
+    if not tarea:
+        print("No hay tareas registradas.")
+        return
+
+    print(f"Resultado de busqueda: {tarea.id}. {tarea.title}")
 
 def run(database_path: str = "gestor_tareas.db") -> None:
     connection = sqlite3.connect(database_path)
@@ -45,6 +56,7 @@ def run(database_path: str = "gestor_tareas.db") -> None:
         repository = SQLiteTaskRepository(connection)
         create_task = CreateTaskUseCase(repository)
         list_tasks = ListTasksUseCase(repository)
+        getTask = GetTaskByIdUseCase(repository)
 
         while True:
             mostrar_menu()
@@ -55,6 +67,8 @@ def run(database_path: str = "gestor_tareas.db") -> None:
             elif opcion == "2":
                 listar_tareas(list_tasks)
             elif opcion == "3":
+                getTaskForID(getTask)
+            elif opcion == "0":
                 print("¡Hasta luego!")
                 break
             else:
