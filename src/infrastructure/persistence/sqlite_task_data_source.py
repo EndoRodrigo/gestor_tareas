@@ -1,7 +1,6 @@
 import sqlite3
 from datetime import datetime
 
-from src.domain.entities import task
 from src.domain.entities.task import Task
 
 
@@ -81,9 +80,6 @@ class SQLiteTaskDataSource:
             "DELETE FROM tasks WHERE id = ?",
             (task_id,),
         )
-        if cursor.rowcount == 0:
-            raise ValueError(f"Task with id {task.id} does not exist.")
-
         self.connection.commit()
         return cursor.rowcount == 1
 

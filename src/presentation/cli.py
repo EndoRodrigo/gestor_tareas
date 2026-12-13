@@ -1,13 +1,13 @@
 import sqlite3
 
-from application.use_cases.completed_task import CompletedTaskUseCase
-from application.use_cases.create_task import CreateTaskUseCase
-from application.use_cases.delete_task import DeleteTaskByIdUseCase
-from application.use_cases.get_task_by_id import GetTaskByIdUseCase
-from application.use_cases.list_tasks import ListTasksUseCase
-from application.use_cases.reopend_task import ReopendTaskUseCase
-from application.use_cases.update_task import UpdateTaskUseCase
-from infrastructure.repositories.sqlite_task_repository import SQLiteTaskRepository
+from src.application.use_cases.completed_task import CompletedTaskUseCase
+from src.application.use_cases.create_task import CreateTaskUseCase
+from src.application.use_cases.delete_task import DeleteTaskByIdUseCase
+from src.application.use_cases.get_task_by_id import GetTaskByIdUseCase
+from src.application.use_cases.list_tasks import ListTasksUseCase
+from src.application.use_cases.reopen_task import ReopenTaskUseCase
+from src.application.use_cases.update_task import UpdateTaskUseCase
+from src.infrastructure.repositories.sqlite_task_repository import SQLiteTaskRepository
 
 
 def mostrar_menu() -> None:
@@ -64,7 +64,10 @@ def consultar_tarea(get_task: GetTaskByIdUseCase) -> None:
         print(f"No se encontró la tarea con ID {task_id}.")
         return
 
-    print(f"Resultado: {tarea.id}. {tarea.title} {tarea.description} {tarea.completed}")
+    estado = "completada" if tarea.completed else "pendiente"
+    print(f"Título: {tarea.title}")
+    print(f"Descripción: {tarea.description}")
+    print(f"Estado: {estado}")
 
 
 def actualizar_tarea(update_task: UpdateTaskUseCase) -> None:
@@ -110,7 +113,7 @@ def completar_tarea(update: CompletedTaskUseCase) -> None:
         print(f"No se pudo completar la tarea: {error}")
 
 
-def reopend_tarea(update: ReopendTaskUseCase) -> None:
+def reabrir_tarea(update: ReopenTaskUseCase) -> None:
     task_id = pedir_id()
 
     if task_id is None:
@@ -120,7 +123,7 @@ def reopend_tarea(update: ReopendTaskUseCase) -> None:
         update.execute(task_id)
         print(f"Tarea reabierta con ID {task_id}")
     except ValueError as error:
-        print(f"No se pudo completar la tarea: {error}")
+        print(f"No se pudo reabrir la tarea: {error}")
 
 def run(database_path: str = "gestor_tareas.db") -> None:
     connection = sqlite3.connect(database_path)
@@ -132,8 +135,8 @@ def run(database_path: str = "gestor_tareas.db") -> None:
         get_task = GetTaskByIdUseCase(repository)
         update_task = UpdateTaskUseCase(repository)
         delete_task = DeleteTaskByIdUseCase(repository)
-        compledTask = CompletedTaskUseCase(repository)
-        reopendTask = ReopendTaskUseCase(repository)
+        complete_task = CompletedTaskUseCase(repository)
+        reopen_task = ReopenTaskUseCase(repository)
 
         acciones = {
             "1": lambda: crear_tarea(create_task),
@@ -141,8 +144,8 @@ def run(database_path: str = "gestor_tareas.db") -> None:
             "3": lambda: consultar_tarea(get_task),
             "4": lambda: actualizar_tarea(update_task),
             "5": lambda: eliminar_tarea(delete_task),
-            "6": lambda: completar_tarea(compledTask),
-            "7": lambda: reopend_tarea(reopendTask),
+            "6": lambda: completar_tarea(complete_task),
+            "7": lambda: reabrir_tarea(reopen_task),
         }
 
         while True:

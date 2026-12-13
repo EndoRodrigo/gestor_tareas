@@ -1,4 +1,3 @@
-from src.domain.entities.task import Task
 from src.domain.repositories.task_repository import TaskRepository
 
 
