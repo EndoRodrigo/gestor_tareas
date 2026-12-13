@@ -1,5 +1,6 @@
 import sqlite3
 
+from application.use_cases.completed_task import CompletedTaskUseCase
 from application.use_cases.create_task import CreateTaskUseCase
 from application.use_cases.delete_task import DeleteTaskByIdUseCase
 from application.use_cases.get_task_by_id import GetTaskByIdUseCase
@@ -15,6 +16,7 @@ def mostrar_menu() -> None:
     print("3. Consultar tarea por ID")
     print("4. Actualizar tarea")
     print("5. Eliminar tarea")
+    print("6. Completar tarea tarea")
     print("0. Salir")
 
 
@@ -60,17 +62,15 @@ def consultar_tarea(get_task: GetTaskByIdUseCase) -> None:
         print(f"No se encontró la tarea con ID {task_id}.")
         return
 
-    print(f"Resultado: {tarea.id}. {tarea.title}")
+    print(f"Resultado: {tarea.id}. {tarea.title} {tarea.description} {tarea.completed}")
 
 
 def actualizar_tarea(update_task: UpdateTaskUseCase) -> None:
     task_id = pedir_id()
     if task_id is None:
         return
-
     title = input("Nuevo título: ")
     description = input("Nueva descripción (opcional): ")
-
     try:
         tarea = update_task.execute(
             task_id=task_id, title=title, description=description
@@ -84,18 +84,25 @@ def eliminar_tarea(delete_task: DeleteTaskByIdUseCase) -> None:
     task_id = pedir_id()
     if task_id is None:
         return
-
     try:
         eliminada = delete_task.execute(task_id)
     except ValueError as error:
         print(f"No se pudo eliminar la tarea: {error}")
         return
-
     if eliminada:
         print(f"Tarea {task_id} eliminada.")
     else:
         print(f"No se encontró la tarea con ID {task_id}.")
 
+
+def completar_tarea(update: CompletedTaskUseCase) -> None:
+    task_id = pedir_id()
+    try:
+        tarea = update.execute(task_id)
+        print(f"Tarea completada con ID {task_id}")
+
+    except ValueError as error:
+        print(f"No se pudo completar la tarea: {error}")
 
 def run(database_path: str = "gestor_tareas.db") -> None:
     connection = sqlite3.connect(database_path)
@@ -107,6 +114,7 @@ def run(database_path: str = "gestor_tareas.db") -> None:
         get_task = GetTaskByIdUseCase(repository)
         update_task = UpdateTaskUseCase(repository)
         delete_task = DeleteTaskByIdUseCase(repository)
+        compledTask = CompletedTaskUseCase(repository)
 
         acciones = {
             "1": lambda: crear_tarea(create_task),
@@ -114,6 +122,7 @@ def run(database_path: str = "gestor_tareas.db") -> None:
             "3": lambda: consultar_tarea(get_task),
             "4": lambda: actualizar_tarea(update_task),
             "5": lambda: eliminar_tarea(delete_task),
+            "6": lambda: completar_tarea(compledTask),
         }
 
         while True:
