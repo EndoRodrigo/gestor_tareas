@@ -1,2 +1,6 @@
 # Omitir archivos de base de datos
 .db
+
+# Archivos generados por Python
+__pycache__/
+*.py[cod]
