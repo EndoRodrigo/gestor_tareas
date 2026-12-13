@@ -4,6 +4,7 @@ from application.use_cases import list_tasks
 from application.use_cases.create_task import CreateTaskUseCase
 from application.use_cases.get_task_by_id import GetTaskByIdUseCase
 from application.use_cases.list_tasks import ListTasksUseCase
+from application.use_cases.update_task import UpdateTaskUseCase
 from infrastructure.repositories.sqlite_task_repository import SQLiteTaskRepository
 
 
@@ -15,6 +16,8 @@ def mostrar_menu() -> None:
     print("1. Crear tarea")
     print("2. Listar tareas")
     print("3. Consultar tareas por ID")
+    print("4. Actualizar tareas")
+    print("5. Eliminar tareas")
     print("0. Salir")
 
 
@@ -46,8 +49,19 @@ def getTaskForID(task: GetTaskByIdUseCase) -> None:
     if not tarea:
         print("No hay tareas registradas.")
         return
-
     print(f"Resultado de busqueda: {tarea.id}. {tarea.title}")
+
+def actualizar_tareas(task: UpdateTaskUseCase) -> None:
+    id = int(input("ID: "))
+    title = input("Título: ")
+    description = input("Descripción (opcional): ")
+
+    try:
+        tarea = task.execute(task_id=id, title = title, description = description)
+        print(f"Tarea actualizada con ID {tarea.id}")
+    except ValueError as error:
+        print(f"No se pudo actualizar la tarea: {error}")
+
 
 def run(database_path: str = "gestor_tareas.db") -> None:
     connection = sqlite3.connect(database_path)
@@ -57,6 +71,7 @@ def run(database_path: str = "gestor_tareas.db") -> None:
         create_task = CreateTaskUseCase(repository)
         list_tasks = ListTasksUseCase(repository)
         getTask = GetTaskByIdUseCase(repository)
+        updateTask = UpdateTaskUseCase(repository)
 
         while True:
             mostrar_menu()
@@ -68,6 +83,8 @@ def run(database_path: str = "gestor_tareas.db") -> None:
                 listar_tareas(list_tasks)
             elif opcion == "3":
                 getTaskForID(getTask)
+            elif opcion == "4":
+                actualizar_tareas(updateTask)
             elif opcion == "0":
                 print("¡Hasta luego!")
                 break
