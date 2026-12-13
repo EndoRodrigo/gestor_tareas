@@ -1,6 +1,9 @@
 
 import unittest
+from unittest.mock import create_autospec
 
+from src.domain.repositories.task_repository import TaskRepository
+from src.domain.usecases.create_task_usecases import CreateTaskUseCases
 from src.domain.entities.task import Task
 
 
@@ -49,4 +52,43 @@ class TestTask(unittest.TestCase):
 
         self.assertFalse(task.completed)
 
+class TestCreateTaskUseCase(unittest.TestCase):
+
+    def setUp(self):
+        self.repository = create_autospec(
+            TaskRepository,
+            instance=True
+        )
+
+        self.use_case = CreateTaskUseCases(
+            self.repository
+        )
+
+    def test_create_task_successfully(self):
+
+        self.repository.save.side_effect = lambda task: task
+
+        result = self.use_case.execute(
+            title="Aprender Clean Architecture",
+            description="Estudiar pruebas unitarias"
+        )
+
+        self.assertIsInstance(result, Task)
+
+        self.assertEqual(
+            result.title,
+            "Aprender Clean Architecture"
+        )
+
+        self.repository.save.assert_called_once()
+
+    def test_create_task_with_empty_title(self):
+
+        with self.assertRaises(ValueError):
+            self.use_case.execute(
+                title="   ",
+                description="Prueba de validación"
+            )
+
+        self.repository.save.assert_not_called()
 
