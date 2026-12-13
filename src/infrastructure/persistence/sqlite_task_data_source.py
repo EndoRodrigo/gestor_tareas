@@ -1,6 +1,7 @@
 import sqlite3
 from datetime import datetime
 
+from domain.entities import task
 from src.domain.entities.task import Task
 
 
@@ -55,6 +56,9 @@ class SQLiteTaskDataSource:
                     task.id,
                 ),
             )
+        
+        if cursor.rowcount == 0:
+            raise ValueError(f"No existe la tarea con ID {task.id}")
 
         self.connection.commit()
         return task
