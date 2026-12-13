@@ -2,6 +2,7 @@ import sqlite3
 
 from application.use_cases import list_tasks
 from application.use_cases.create_task import CreateTaskUseCase
+from application.use_cases.delete_task import DeleteTaskByIdUseCase
 from application.use_cases.get_task_by_id import GetTaskByIdUseCase
 from application.use_cases.list_tasks import ListTasksUseCase
 from application.use_cases.update_task import UpdateTaskUseCase
@@ -62,6 +63,16 @@ def actualizar_tareas(task: UpdateTaskUseCase) -> None:
     except ValueError as error:
         print(f"No se pudo actualizar la tarea: {error}")
 
+def eliminar_tareas(task: DeleteTaskByIdUseCase) -> None:
+    id = int(input("ID: "))
+    tarea = task.execute(id)
+    if not tarea:
+        print("No hay tareas registradas.")
+        return
+    else:
+        print(f"Eliminado con ID {id}")
+
+
 
 def run(database_path: str = "gestor_tareas.db") -> None:
     connection = sqlite3.connect(database_path)
@@ -72,6 +83,7 @@ def run(database_path: str = "gestor_tareas.db") -> None:
         list_tasks = ListTasksUseCase(repository)
         getTask = GetTaskByIdUseCase(repository)
         updateTask = UpdateTaskUseCase(repository)
+        deliteTask = DeleteTaskByIdUseCase(repository)
 
         while True:
             mostrar_menu()
@@ -85,6 +97,8 @@ def run(database_path: str = "gestor_tareas.db") -> None:
                 getTaskForID(getTask)
             elif opcion == "4":
                 actualizar_tareas(updateTask)
+            elif opcion == "5":
+                eliminar_tareas(deliteTask)
             elif opcion == "0":
                 print("¡Hasta luego!")
                 break
